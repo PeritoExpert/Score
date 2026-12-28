@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LegalScore · Consulta vehicular</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="pantalla-inicio">
+    <div class="card">
+        <div class="brand">
+            <img src="{{ url_for('static', filename='Logoper1.png') }}" alt="LegalScore" class="logo">
+            <p>Informe legal y técnico vehicular</p>
+        </div>
+
+        <div class="field">
+            <label for="placa">Placa del vehículo</label>
+            <input type="text" id="placa" placeholder="BSW954" maxlength="7" autocomplete="off">
+        </div>
+
+        <div class="field">
+            <label for="docType">Tipo de documento del propietario</label>
+            <select id="docType">
+                <option value="CC">Cédula de ciudadanía (CC)</option>
+                <option value="NIT">NIT (empresa)</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="docNumber">Número de identidad o NIT</label>
+            <input type="text" id="docNumber" placeholder="1020756410 o 900123456" maxlength="15" autocomplete="off">
+        </div>
+
+        <button class="btn" id="btnBuscar" onclick="buscar()">Buscar</button>
+
+        <div class="error" id="errorBox"></div>
+        <div class="loading" id="loadingBox">Consultando fuentes oficiales... esto puede tomar hasta 30 segundos.</div>
+    </div>
+
+    <script>
+        async function buscar() {
+            const placa = document.getElementById('placa').value.trim().toUpperCase();
+            const docType = document.getElementById('docType').value.trim().toUpperCase();
+            const docNumber = document.getElementById('docNumber').value.trim();
+            const btn = document.getElementById('btnBuscar');
+            const errorBox = document.getElementById('errorBox');
+            const loading = document.getElementById('loadingBox');
+
+            errorBox.style.display = 'none';
+
+            if (!placa || !docNumber) {
+                errorBox.textContent = 'Ingresa la placa y el número de documento.';
+                errorBox.style.display = 'block';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Consultando...';
+            loading.classList.add('active');
+
+            try {
+                const res = await fetch('/consultar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ placa, docType, docNumber })
+                });
+
+                const json = await res.json();
+                if (!res.ok || !json.ok) throw new Error(json.error || 'Error en la consulta');
+
+                sessionStorage.setItem('legalper_data', JSON.stringify(json.data));
+                sessionStorage.setItem('legalper_placa', placa);
+                window.location.href = '/informe';
+            } catch (err) {
+                errorBox.textContent = err.message;
+                errorBox.style.display = 'block';
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Buscar';
+                loading.classList.remove('active');
+            }
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Enter') buscar();
+        });
+    </script>
+</body>
+</html>

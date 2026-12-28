@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LegalScore · Informe</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="pantalla-informe">
+<div class="container">
+
+    <!-- CABECERA: LOGO IZQUIERDA + PLACA DERECHA -->
+    <div class="header">
+        <div class="header-left">
+            <img src="{{ url_for('static', filename='Logoper.png') }}" alt="LegalScore" class="header-logo">
+            <div class="header-title">
+                <p>Informe legal y técnico vehicular</p>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="plate-box" id="plateBox">
+                <span class="plate-country">Colombia</span>
+                <span class="plate-code" id="headerPlaca">—</span>
+            </div>
+            <div class="header-date">
+                Fecha del informe
+                <strong id="headerFecha">—</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESUMEN -->
+    <div class="resumen-grid" id="resumenGrid"></div>
+
+    <!-- DATOS GENERALES Y DETALLES TÉCNICOS EN DOS COLUMNAS -->
+    <div class="two-col">
+        <div class="section">
+            <div class="section-header">
+                <span class="icon" data-icon="car"></span>
+                <h2>Datos generales del vehículo</h2>
+            </div>
+            <div class="section-body">
+                <div class="datos-grid" id="datosGenerales"></div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <span class="icon" data-icon="gear"></span>
+                <h2>Detalles técnicos (RUNT)</h2>
+            </div>
+            <div class="section-body">
+                <div class="datos-grid" id="detallesTecnicos"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECCIONES A ANCHO COMPLETO -->
+    <div class="section">
+        <div class="section-header">
+            <span class="icon" data-icon="chart"></span>
+            <h2>Avalúo comercial (FASECOLDA)</h2>
+        </div>
+        <div class="section-body" id="fasecoldaBody"></div>
+    </div>
+
+    <div class="section">
+        <div class="section-header">
+            <span class="icon" data-icon="users"></span>
+            <h2>Antecedentes y propietarios</h2>
+        </div>
+        <div class="section-body" id="antecedentesBody"></div>
+    </div>
+
+    <div class="section">
+        <div class="section-header">
+            <span class="icon" data-icon="shield"></span>
+            <h2>Información póliza SOAT</h2>
+        </div>
+        <div class="section-body" id="soatBody"></div>
+    </div>
+
+    <div class="section">
+        <div class="section-header">
+            <span class="icon" data-icon="wrench"></span>
+            <h2>Revisiones técnico-mecánicas</h2>
+        </div>
+        <div class="section-body" id="rtmBody"></div>
+    </div>
+
+    <div class="section">
+        <div class="section-header">
+            <span class="icon" data-icon="scale"></span>
+            <h2>Multas e infracciones (SIMIT)</h2>
+        </div>
+        <div class="section-body" id="multasBody"></div>
+    </div>
+
+    <div class="section">
+        <div class="section-header">
+            <span class="icon" data-icon="lock"></span>
+            <h2>Limitaciones / Gravámenes</h2>
+        </div>
+        <div class="section-body" id="gravamenesBody"></div>
+    </div>
+
+    <div class="section">
+        <div class="section-header">
+            <span class="icon" data-icon="file"></span>
+            <h2>Historial de trámites</h2>
+        </div>
+        <div class="section-body" id="tramitesBody"></div>
+    </div>
+
+    <div class="section">
+        <div class="section-header">
+            <span class="icon" data-icon="coin"></span>
+            <h2>Situación de impuestos</h2>
+        </div>
+        <div class="section-body" id="impuestosBody"></div>
+    </div>
+
+    <div class="section">
+        <div class="section-header">
+            <span class="icon" data-icon="road"></span>
+            <h2>Pico y Placa</h2>
+        </div>
+        <div class="section-body" id="picoPlacaBody"></div>
+    </div>
+
+    <div class="section">
+        <div class="section-header">
+            <span class="icon" data-icon="alert"></span>
+            <h2>Siniestros</h2>
+        </div>
+        <div class="section-body" id="siniestrosBody"></div>
+    </div>
+
+    <!-- LICENCIA: BLOQUE DISCRETO -->
+    <div class="licencia-discreta">
+        <h3>Licencia de conducción del propietario</h3>
+        <div id="licenciaBody"></div>
+    </div>
+
+    <!-- DISCLAIMER -->
+    <div class="disclaimer">
+        <h3>Disclaimer / Nota Legal</h3>
+        <p>
+            <strong>LegalScore</strong> es una herramienta de consulta y organización de información vehicular.
+            Los datos mostrados provienen de <strong>PlacApi</strong>, que a su vez consulta fuentes oficiales
+            colombianas (RUNT, SIMIT, FASECOLDA, entidades de tránsito y aseguradoras) al momento de la consulta.
+        </p>
+        <p style="margin-top:10px;">
+            <strong>LegalScore no es una entidad oficial del Gobierno colombiano</strong> ni sustituye certificados
+            oficiales (como el Certificado de Libertad y Tradición). La información puede no estar actualizada
+            o presentar inconsistencias propias de las fuentes. El usuario es el único responsable de verificar
+            la exactitud de los datos directamente con las autoridades competentes antes de tomar decisiones
+            legales, comerciales o financieras.
+        </p>
+        <p style="margin-top:10px;">
+            <strong>Limitación de responsabilidad:</strong> LegalScore y sus desarrolladores no se hacen responsables
+            de daños, perjuicios, decisiones tomadas o pérdidas derivadas del uso de este informe. La consulta
+            se realiza bajo el principio de <em>caveat emptor</em> (el usuario asume el riesgo).
+        </p>
+        <p style="margin-top:10px; font-size:0.72rem; opacity:0.75;">
+            Informe generado el <span id="disclaimerFecha"></span> · Datos suministrados por PlacApi · LegalScore © 2026
+        </p>
+    </div>
+
+    <a href="/" class="btn-volver no-print">← Nueva consulta</a>
+</div>
+
+<script>
+// ============================================================
+// ICONOS SVG (TRAZOS CURVOS, SIN PUNTAS, CÍRCULO ABIERTO)
+// ============================================================
+const ICONS = {
+    car: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11"/><rect x="3" y="11" width="18" height="7" rx="1"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>`,
+    gear: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>`,
+    chart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>`,
+    users: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/><circle cx="17" cy="7" r="2"/><path d="M22 21v-1.5a4 4 0 0 0-3-3.8"/></svg>`,
+    shield: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>`,
+    wrench: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-2.4 2.5-2.5z"/></svg>`,
+    scale: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M7 7l-3 7h6L7 7z"/><path d="M17 7l-3 7h6l-3-7z"/><path d="M8 21h8"/></svg>`,
+    lock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`,
+    file: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h6"/></svg>`,
+    coin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v10"/><path d="M9.5 9.5c0-1 1-1.7 2.5-1.7s2.5.7 2.5 1.7-1 1.6-2.5 2-2.5 1-2.5 2 1 1.7 2.5 1.7 2.5-.7 2.5-1.7"/></svg>`,
+    road: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21L8 3"/><path d="M20 21L16 3"/><path d="M12 5v3"/><path d="M12 11v3"/><path d="M12 17v3"/></svg>`,
+    alert: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2L12 3z"/><path d="M12 9v5"/><circle cx="12" cy="17" r="1"/></svg>`,
+
+    check: `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M29 12.5 A14 14 0 1 0 34 25.5"/><path d="M13 20 C14.8 21.8 16.2 23.8 17.5 25.5 C20.5 20.8 24.5 16 29.5 11.8"/></svg>`,
+
+    warn: `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 C21.6 6 22.8 7.2 23.8 9 L35 29 C36.8 32 35.2 35 31.5 35 H8.5 C4.8 35 3.2 32 5 29 L16.2 9 C17.2 7.2 18.4 6 20 6 Z"/><path d="M20 15.5 V23.5"/><circle cx="20" cy="28.5" r="1.5" fill="currentColor" stroke="none"/></svg>`,
+
+    x: `<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"><path d="M29 12.5 A14 14 0 1 0 34 25.5"/><path d="M15 15 C17.5 17.8 21 21.5 25 25.5"/><path d="M25 15 C22.5 17.8 19 21.5 15 25.5"/></svg>`
+};
+
+document.querySelectorAll('[data-icon]').forEach(el => {
+    el.innerHTML = ICONS[el.getAttribute('data-icon')] || '';
+});
+
+// ============================================================
+// DATOS DE PLACAPI
+// ============================================================
+const raw = sessionStorage.getItem('legalper_data');
+if (!raw) {
+    window.location.href = '/';
+}
+
+const data = JSON.parse(raw);
+const placa = (data.input && data.input.placa) || sessionStorage.getItem('legalper_placa') || '—';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;'
+}[c]));
+
+const badge = (txt, cls) => `<span class="badge ${cls}">${esc(txt)}</span>`;
+
+function fechaBonita(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (isNaN(d)) return iso;
+    return d.toLocaleDateString('es-CO', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+    });
+}
+
+function fechaCorta(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (isNaN(d)) return iso;
+    return d.toLocaleDateString('es-CO', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+    }).replace('.', '').toUpperCase();
+}
+
+const veh = data.vehicle?.data || {};
+const soat = data.soat?.data || {};
+const rtm = data.rtm?.data || {};
+const ant = data.antecedentes?.data || {};
+const simit = data.simit?.data || {};
+const imp = data.impuestos?.data || {};
+const fas = data.fasecolda?.data || {};
+const pico = data.picoYPlaca?.data || [];
+const sin = data.siniestros || {};
+const lic = data.licencia?.data || {};
+
+$('headerPlaca').textContent = placa;
+$('headerFecha').textContent = new Date().toLocaleDateString('es-CO', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+});
+$('disclaimerFecha').textContent = new Date().toLocaleString('es-CO');
+
+const colorCarro = (veh.color || '').toUpperCase();
+if (colorCarro.includes('BLANCO')) {
+    $('plateBox').classList.add('white-plate');
+}
+
+// ========== RESUMEN CON COLORES ==========
+function buildResumen() {
+    const cards = [];
+
+    const estado = (veh.estado || '').toUpperCase();
+    const activo = estado === 'ACTIVO';
+    cards.push({
+        icon: activo ? ICONS.check : ICONS.x,
+        cls: activo ? 'ok' : 'bad',
+        label: 'Estado del vehículo',
+        value: estado || '—'
+    });
+
+    const soatOk = soat.vigente === true;
+    const soatWarn = soatOk && (soat.diasParaVencer !== undefined && soat.diasParaVencer <= 30);
+    cards.push({
+        icon: soatOk ? ICONS.check : ICONS.x,
+        cls: soatOk ? (soatWarn ? 'warn' : 'ok') : 'bad',
+        label: 'SOAT',
+        value: soatOk
+            ? `VIGENTE HASTA ${fechaCorta(soat.fechaVencimiento)}`
+            : 'NO VIGENTE'
+    });
+
+    const rtmOk = rtm.vigente === true;
+    const rtmWarn = rtmOk && (rtm.diasParaVencer !== undefined && rtm.diasParaVencer <= 30);
+    cards.push({
+        icon: rtmOk ? ICONS.check : ICONS.x,
+        cls: rtmOk ? (rtmWarn ? 'warn' : 'ok') : 'bad',
+        label: 'Revisión técnico-mecánica',
+        value: rtmOk
+            ? `VIGENTE HASTA ${fechaCorta(rtm.fechaVencimiento)}`
+            : 'NO VIGENTE'
+    });
+
+    const totalMultas = simit.totalMultas ?? 0;
+    const tieneMultas = totalMultas > 0;
+    cards.push({
+        icon: tieneMultas ? ICONS.warn : ICONS.check,
+        cls: tieneMultas ? 'bad' : 'ok',
+        label: 'Multas SIMIT',
+        value: tieneMultas ? `${totalMultas} MULTA(S)` : 'SIN COMPARENDOS'
+    });
+
+    const prendas = ant.prendas || [];
+    const embargos = ant.embargos || [];
+    const tieneGrav = prendas.length > 0 || embargos.length > 0;
+    cards.push({
+        icon: tieneGrav ? ICONS.x : ICONS.check,
+        cls: tieneGrav ? 'bad' : 'ok',
+        label: 'Limitaciones / Gravámenes',
+        value: tieneGrav ? 'PRESENTA REGISTROS' : 'SIN REGISTROS'
+    });
+
+    const numProps = ant.historicoPropietarios ?? 0;
+    cards.push({
+        icon: numProps > 1 ? ICONS.warn : ICONS.check,
+        cls: numProps > 1 ? 'warn' : 'ok',
+        label: 'Historial de propietarios',
+        value: numProps ? `${numProps} PROPIETARIO(S)` : 'SIN DATO'
+    });
+
+    $('resumenGrid').innerHTML = cards.map(c => `
+        <div class="resumen-card ${c.cls}">
+            <div class="icon">${c.icon}</div>
+            <div>
+                <div class="label">${c.label}</div>
+                <div class="value">${esc(c.value)}</div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// ========== DATOS GENERALES ==========
+function buildDatosGenerales() {
+    const campos = [
+        ['Placa', veh.placa || placa],
+        ['No. Licencia de tránsito', veh.licenciaTransito || '—'],
+        ['Estado', veh.estado ? veh.estado.toUpperCase() : '—'],
+        ['Marca', veh.marca || '—'],
+        ['Línea', veh.linea || '—'],
+        ['Modelo', veh.modelo || '—'],
+        ['Tipo de servicio', veh.servicio || '—'],
+        ['Organismo de tránsito', veh.organismoTransito || '—'],
+        ['Color', veh.color || '—'],
+        ['Clase', veh.clase || '—'],
+        ['Combustible', veh.combustible || '—'],
+        ['Fecha de matrícula', fechaBonita(veh.fechaMatricula)],
+    ];
+
+    $('datosGenerales').innerHTML = campos.map(([k, v]) => `
+        <div class="dato-item">
+            <div class="k">${esc(k)}</div>
+            <div class="v">${esc(v)}</div>
+        </div>
+    `).join('');
+}
+
+// ========== DETALLES TÉCNICOS ==========
+function buildDetallesTecnicos() {
+    const regrabados = Array.isArray(veh.regrabados) && veh.regrabados.length
+        ? veh.regrabados.join(', ')
+        : 'NO';
+
+    const campos = [
+        ['No. Serie / VIN', veh.numeroSerie || veh.chasis || '—'],
+        ['No. Chasis', veh.chasis || '—'],
+        ['No. Motor', veh.motor || '—'],
+        ['Cilindraje', veh.cilindraje ? `${veh.cilindraje} cc` : '—'],
+        ['Capacidad pasajeros', veh.pasajerosSentados || '—'],
+        ['Peso bruto (kg)', veh.pesoBruto || '—'],
+        ['Tipo carrocería', veh.carroceria || '—'],
+        ['Clasificación', veh.clasificacion || '—'],
+        ['Ejes', veh.ejes || '—'],
+        ['Puertas', veh.puertas || '—'],
+        ['Regrabados', regrabados],
+        ['Repotenciado', veh.repotenciado ? 'SI' : 'NO'],
+    ];
+
+    $('detallesTecnicos').innerHTML = campos.map(([k, v]) => `
+        <div class="dato-item">
+            <div class="k">${esc(k)}</div>
+            <div class="v">${esc(v)}</div>
+        </div>
+    `).join('');
+}
+
+// ========== FASECOLDA ==========
+function buildFasecolda() {
+    if (!fas || !fas.valorComercial) {
+        $('fasecoldaBody').innerHTML = '<div class="empty">No se hayaron datos de avalúo FASECOLDA</div>';
+        return;
+    }
+
+    const campos = [
+        ['Código FASECOLDA', fas.codigo || '—'],
+        ['Marca / Línea', `${fas.marca || ''} ${fas.linea || ''}`.trim() || '—'],
+        ['Modelo', fas.modelo || '—'],
+        ['Valor comercial', `$${(fas.valorComercial || 0).toLocaleString('es-CO')}`],
+        ['Rango de mercado', fas.rangoMercado ? `$${fas.rangoMercado.min.toLocaleString('es-CO')} - $${fas.rangoMercado.max.toLocaleString('es-CO')}` : '—'],
+        ['Categoría', fas.categoria || '—'],
+        ['Tipología', fas.tipologia || '—'],
+        ['Transmisión', fas.transmision || '—'],
+        ['Combustible', fas.combustible || '—'],
+    ];
+
+    $('fasecoldaBody').innerHTML = `<div class="datos-grid">${campos.map(([k, v]) => `
+        <div class="dato-item"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>
+    `).join('')}</div>`;
+}
+
+// ========== ANTECEDENTES ==========
+function buildAntecedentes() {
+    const prendas = ant.prendas || [];
+    const embargos = ant.embargos || [];
+    const numProps = ant.historicoPropietarios ?? '—';
+
+    let html = `
+        <div class="datos-grid" style="margin-bottom:12px;">
+            <div class="dato-item"><div class="k">Historial de propietarios</div><div class="v">${esc(numProps)}</div></div>
+            <div class="dato-item"><div class="k">Prendas</div><div class="v">${prendas.length}</div></div>
+            <div class="dato-item"><div class="k">Embargos</div><div class="v">${embargos.length}</div></div>
+        </div>
+    `;
+
+    if (!prendas.length && !embargos.length) {
+        html += '<div class="empty">No se hayaron prendas ni embargos registrados</div>';
+    }
+
+    if (prendas.length) {
+        html += `
+            <h4 style="font-size:0.72rem;text-transform:uppercase;letter-spacing:1px;margin:10px 0 6px;">Prendas</h4>
+            <table>
+                <thead><tr><th>Acreedor</th><th>Documento</th><th>Fecha</th></tr></thead>
+                <tbody>
+                    ${prendas.map(p => `
+                        <tr>
+                            <td>${esc(p.acreedor || '—')}</td>
+                            <td>${esc(p.documento || '—')}</td>
+                            <td>${esc(p.fecha || '—')}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+    }
+
+    if (embargos.length) {
+        html += `
+            <h4 style="font-size:0.72rem;text-transform:uppercase;letter-spacing:1px;margin:12px 0 6px;">Embargos</h4>
+            <table>
+                <thead><tr><th>Entidad</th><th>Fecha</th><th>Estado</th></tr></thead>
+                <tbody>
+                    ${embargos.map(e => `
+                        <tr>
+                            <td>${esc(e.entidad || '—')}</td>
+                            <td>${esc(e.fecha || '—')}</td>
+                            <td>${esc(e.estado || '—')}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+    }
+
+    $('antecedentesBody').innerHTML = html;
+}
+
+// ========== SOAT ==========
+function buildSoat() {
+    if (!soat || Object.keys(soat).length === 0) {
+        $('soatBody').innerHTML = '<div class="empty">No se hayó información de SOAT</div>';
+        return;
+    }
+
+    const historico = soat.historico || [];
+    let html = `
+        <div style="margin-bottom:10px;">
+            ${soat.vigente ? badge('VIGENTE', 'ok') : badge('NO VIGENTE', 'warn')}
+        </div>
+        <div class="datos-grid" style="margin-bottom:12px;">
+            <div class="dato-item"><div class="k">Aseguradora</div><div class="v">${esc(soat.aseguradora || '—')}</div></div>
+            <div class="dato-item"><div class="k">No. Póliza</div><div class="v">${esc(soat.poliza || '—')}</div></div>
+            <div class="dato-item"><div class="k">Expedición</div><div class="v">${esc(soat.fechaExpedicion || '—')}</div></div>
+            <div class="dato-item"><div class="k">Vencimiento</div><div class="v">${esc(soat.fechaVencimiento || '—')}</div></div>
+            <div class="dato-item"><div class="k">Días para vencer</div><div class="v">${esc(soat.diasParaVencer ?? '—')}</div></div>
+            <div class="dato-item"><div class="k">Precio SOAT</div><div class="v">$${Number(soat.precioSoat || 0).toLocaleString('es-CO')}</div></div>
+        </div>
+    `;
+
+    if (historico.length) {
+        html += `
+            <h4 style="font-size:0.72rem;text-transform:uppercase;letter-spacing:1px;margin:10px 0 6px;">Histórico SOAT</h4>
+            <table>
+                <thead><tr><th>Póliza</th><th>Aseguradora</th><th>Vencimiento</th><th>Estado</th></tr></thead>
+                <tbody>
+                    ${historico.map(h => `
+                        <tr>
+                            <td>${esc(h.poliza || '—')}</td>
+                            <td>${esc(h.aseguradora || '—')}</td>
+                            <td>${esc(h.fechaVencimiento || '—')}</td>
+                            <td>${esc(h.estado || '—')}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+    }
+
+    $('soatBody').innerHTML = html;
+}
+
+// ========== RTM ==========
+function buildRtm() {
+    if (!rtm || Object.keys(rtm).length === 0) {
+        $('rtmBody').innerHTML = '<div class="empty">No se hayó información de revisión técnico-mecánica</div>';
+        return;
+    }
+
+    const historico = rtm.historico || [];
+    let html = `
+        <div style="margin-bottom:10px;">
+            ${rtm.vigente ? badge('VIGENTE', 'ok') : badge('NO VIGENTE', 'warn')}
+        </div>
+        <div class="datos-grid" style="margin-bottom:12px;">
+            <div class="dato-item"><div class="k">CDA</div><div class="v">${esc(rtm.cda || '—')}</div></div>
+            <div class="dato-item"><div class="k">Expedición</div><div class="v">${esc(rtm.fechaExpedicion || '—')}</div></div>
+            <div class="dato-item"><div class="k">Vencimiento</div><div class="v">${esc(rtm.fechaVencimiento || '—')}</div></div>
+            <div class="dato-item"><div class="k">Certificado</div><div class="v">${esc(rtm.certificadoNumero || '—')}</div></div>
+        </div>
+    `;
+
+    if (historico.length) {
+        html += `
+            <h4 style="font-size:0.72rem;text-transform:uppercase;letter-spacing:1px;margin:10px 0 6px;">Histórico RTM</h4>
+            <table>
+                <thead><tr><th>Certificado</th><th>CDA</th><th>Vencimiento</th><th>Estado</th></tr></thead>
+                <tbody>
+                    ${historico.map(r => `
+                        <tr>
+                            <td>${esc(r.certificadoNumero || '—')}</td>
+                            <td>${esc(r.cda || '—')}</td>
+                            <td>${esc(r.fechaVencimiento || '—')}</td>
+                            <td>${esc(r.estado || '—')}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+    }
+
+    $('rtmBody').innerHTML = html;
+}
+
+// ========== SIMIT ==========
+function buildMultas() {
+    const multas = simit.multas || [];
+
+    let html = `
+        <div class="datos-grid" style="margin-bottom:12px;">
+            <div class="dato-item"><div class="k">Total multas</div><div class="v">${simit.totalMultas ?? 0}</div></div>
+            <div class="dato-item"><div class="k">Total deuda</div><div class="v">$${Number(simit.totalDeuda || 0).toLocaleString('es-CO')}</div></div>
+            <div class="dato-item"><div class="k">Paz y salvo</div><div class="v">${simit.pazSalvo ? 'SÍ' : 'NO'}</div></div>
+            <div class="dato-item"><div class="k">Acuerdos de pago</div><div class="v">${simit.acuerdosPago ?? 0}</div></div>
+        </div>
+    `;
+
+    if (!multas.length) {
+        html += '<div class="empty">No se hayaron comparendos registrados en SIMIT</div>';
+    } else {
+        html += `
+            <table>
+                <thead><tr><th>No. Comparendo</th><th>Fecha</th><th>Tipo</th><th>Monto</th><th>Estado</th></tr></thead>
+                <tbody>
+                    ${multas.map(m => `
+                        <tr>
+                            <td>${esc(m.numeroComparendo || m.noComparendo || '—')}</td>
+                            <td>${esc(m.fecha || m.fechaInfraccion || '—')}</td>
+                            <td>${esc(m.tipo || m.tipoInfraccion || '—')}</td>
+                            <td>${esc(m.monto || '—')}</td>
+                            <td>${esc(m.estado || '—')}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+    }
+
+    $('multasBody').innerHTML = html;
+}
+
+// ========== GRAVÁMENES ==========
+function buildGravamenes() {
+    const prendas = ant.prendas || [];
+    const embargos = ant.embargos || [];
+
+    if (!prendas.length && !embargos.length) {
+        $('gravamenesBody').innerHTML = '<div class="empty">No se hayaron limitaciones de dominio ni gravámenes</div>';
+        return;
+    }
+
+    let html = '';
+
+    if (prendas.length) {
+        html += `
+            <h4 style="font-size:0.72rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;">Prendas</h4>
+            <table>
+                <thead><tr><th>Acreedor</th><th>Documento</th><th>Fecha</th></tr></thead>
+                <tbody>
+                    ${prendas.map(p => `
+                        <tr>
+                            <td>${esc(p.acreedor || '—')}</td>
+                            <td>${esc(p.documento || '—')}</td>
+                            <td>${esc(p.fecha || '—')}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+    }
+
+    if (embargos.length) {
+        html += `
+            <h4 style="font-size:0.72rem;text-transform:uppercase;letter-spacing:1px;margin:12px 0 6px;">Embargos</h4>
+            <table>
+                <thead><tr><th>Entidad</th><th>Fecha</th><th>Estado</th></tr></thead>
+                <tbody>
+                    ${embargos.map(e => `
+                        <tr>
+                            <td>${esc(e.entidad || '—')}</td>
+                            <td>${esc(e.fecha || '—')}</td>
+                            <td>${esc(e.estado || '—')}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+    }
+
+    $('gravamenesBody').innerHTML = html;
+}
+
+// ========== TRÁMITES ==========
+function buildTramites() {
+    const tramites = veh.tramites || [];
+    if (!tramites.length) {
+        $('tramitesBody').innerHTML = '<div class="empty">No se hayó historial de trámites</div>';
+        return;
+    }
+
+    $('tramitesBody').innerHTML = `
+        <table>
+            <thead><tr><th>Radicado</th><th>Fecha</th><th>Estado</th><th>Trámite</th></tr></thead>
+            <tbody>
+                ${tramites.map(t => `
+                    <tr>
+                        <td>${esc(t.id || '—')}</td>
+                        <td>${esc(t.fecha || '—')}</td>
+                        <td>${esc(t.estado || '—')}</td>
+                        <td>${esc(t.tramite || '—')}</td>
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>
+    `;
+}
+
+// ========== IMPUESTOS ==========
+function buildImpuestos() {
+    const anios = imp.anios || [];
+    if (!anios.length) {
+        $('impuestosBody').innerHTML = '<div class="empty">No se hayaron registros de impuestos</div>';
+        return;
+    }
+
+    let html = `
+        <div class="datos-grid" style="margin-bottom:12px;">
+            <div class="dato-item"><div class="k">Departamento</div><div class="v">${esc(imp.departamento || '—')}</div></div>
+            <div class="dato-item"><div class="k">Total pendiente</div><div class="v">$${Number(imp.totalPendiente || 0).toLocaleString('es-CO')}</div></div>
+        </div>
+        <table>
+            <thead><tr><th>Año</th><th>Valor</th><th>Pagado</th></tr></thead>
+            <tbody>
+                ${anios.map(a => `
+                    <tr>
+                        <td>${esc(a.anio || '—')}</td>
+                        <td>$${Number(a.valor || 0).toLocaleString('es-CO')}</td>
+                        <td>${a.pagado ? 'SÍ' : 'NO'}</td>
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>
+    `;
+
+    $('impuestosBody').innerHTML = html;
+}
+
+// ========== PICO Y PLACA ==========
+function buildPicoPlaca() {
+    if (!Array.isArray(pico) || !pico.length) {
+        $('picoPlacaBody').innerHTML = '<div class="empty">No se hayó información de pico y placa</div>';
+        return;
+    }
+
+    const activos = pico.filter(p => p.tienePicoYPlaca);
+    if (!activos.length) {
+        $('picoPlacaBody').innerHTML = '<div class="empty">No se hayaron restricciones de pico y placa</div>';
+        return;
+    }
+
+    $('picoPlacaBody').innerHTML = `
+        <table>
+            <thead><tr><th>Ciudad</th><th>Días</th><th>Horario</th></tr></thead>
+            <tbody>
+                ${activos.slice(0, 6).map(p => `
+                    <tr>
+                        <td>${esc(p.ciudad || '—')}</td>
+                        <td>${esc((p.diasSemana || []).join(', ') || '—')}</td>
+                        <td>${esc(p.horarios || '—')}</td>
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>
+    `;
+}
+
+// ========== SINIESTROS ==========
+function buildSiniestros() {
+    if (!sin || sin.status === 'unknown' || !sin.data) {
+        $('siniestrosBody').innerHTML = '<div class="empty">No se hayaron siniestros</div>';
+        return;
+    }
+
+    const siniestros = Array.isArray(sin.data) ? sin.data : [];
+    if (!siniestros.length) {
+        $('siniestrosBody').innerHTML = '<div class="empty">No se hayaron siniestros</div>';
+        return;
+    }
+
+    $('siniestrosBody').innerHTML = `
+        <table>
+            <thead><tr><th>Fecha</th><th>Tipo</th><th>Descripción</th></tr></thead>
+            <tbody>
+                ${siniestros.map(s => `
+                    <tr>
+                        <td>${esc(s.fecha || '—')}</td>
+                        <td>${esc(s.tipo || '—')}</td>
+                        <td>${esc(s.descripcion || '—')}</td>
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>
+    `;
+}
+
+// ========== LICENCIA ==========
+function buildLicencia() {
+    if (!lic || Object.keys(lic).length === 0) {
+        $('licenciaBody').innerHTML = '<div class="empty">No se hayó información de licencia de conducción</div>';
+        return;
+    }
+
+    const licencias = lic.licenses || [];
+    const principal = licencias.find(l => l.status === 'ACTIVA') || licencias[0] || {};
+
+    const campos = [
+        ['Nombre', lic.fullName || '—'],
+        ['Documento', `${lic.documentType || ''} ${lic.documentNumber || ''}`.trim() || '—'],
+        ['Estado conductor', lic.driverStatus || '—'],
+        ['No. Licencia', principal.licenceNumber || '—'],
+        ['Categoría', principal.category || '—'],
+        ['Vencimiento', principal.dueDate || '—'],
+        ['Estado licencia', principal.status || '—'],
+        ['Paz y salvo', lic.infractions?.nroPazYSalvo || '—'],
+    ];
+
+    $('licenciaBody').innerHTML = `
+        <div class="datos-grid">
+            ${campos.map(([k, v]) => `
+                <div class="dato-item">
+                    <div class="k">${esc(k)}</div>
+                    <div class="v">${esc(v)}</div>
+                </div>
+            `).join('')}
+        </div>
+    `;
+}
+
+buildResumen();
+buildDatosGenerales();
+buildDetallesTecnicos();
+buildFasecolda();
+buildAntecedentes();
+buildSoat();
+buildRtm();
+buildMultas();
+buildGravamenes();
+buildTramites();
+buildImpuestos();
+buildPicoPlaca();
+buildSiniestros();
+buildLicencia();
+</script>
+</body>
+</html>

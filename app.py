@@ -56,8 +56,8 @@ def consultar():
             )
         else:
             msg = (
-                "El documento no coincide con un propietario activo de esa placa. "
-                "Si el vehículo es de una empresa, cambia el tipo a NIT."
+                f"El documento ({doc_type}) no coincide con un propietario activo de esa placa. "
+                "Verifica el tipo de documento (CC, CE, NIT, TI, PA, etc.) o prueba con el dueño actual."
             )
         return jsonify({"ok": False, "error": msg}), 404
 

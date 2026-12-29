@@ -21,8 +21,14 @@
         <div class="field">
             <label for="docType">Tipo de documento del propietario</label>
             <select id="docType">
-                <option value="CC">Cédula de ciudadanía (CC)</option>
+                <option value="CC">Cédula de Ciudadanía (CC)</option>
+                <option value="CE">Cédula de Extranjería (CE)</option>
                 <option value="NIT">NIT (empresa)</option>
+                <option value="TI">Tarjeta de Identidad (TI)</option>
+                <option value="PA">Pasaporte (PA)</option>
+                <option value="NUIP">NUIP</option>
+                <option value="PEP">Permiso Especial de Permanencia (PEP)</option>
+                <option value="PPT">Permiso por Protección Temporal (PPT)</option>
             </select>
         </div>
 
@@ -65,8 +71,17 @@
                     body: JSON.stringify({ placa, docType, docNumber })
                 });
 
-                const json = await res.json();
-                if (!res.ok || !json.ok) throw new Error(json.error || 'Error en la consulta');
+                const texto = await res.text();
+                let json;
+                try {
+                    json = JSON.parse(texto);
+                } catch (parseErr) {
+                    throw new Error('El servidor no devolvió una respuesta válida. Intenta de nuevo.');
+                }
+
+                if (!res.ok || !json.ok) {
+                    throw new Error(json.error || 'Error en la consulta');
+                }
 
                 sessionStorage.setItem('legalper_data', JSON.stringify(json.data));
                 sessionStorage.setItem('legalper_placa', placa);
